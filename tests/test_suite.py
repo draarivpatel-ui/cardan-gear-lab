@@ -540,9 +540,10 @@ class CollisionAuditTests(unittest.TestCase):
         self.assertGreaterEqual(audit['minimum_tooth_clearance_mm'], 0.25)
         self.assertGreaterEqual(audit['minimum_axle_radial_clearance_mm'], 0.25)
         self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.25)
-        self.assertAlmostEqual(0.46007929730421343, audit['minimum_tooth_clearance_mm'], places=12)
+        self.assertAlmostEqual(0.460079296, audit['minimum_tooth_clearance_mm'], places=12)
         self.assertAlmostEqual(0.29896043763450475, audit['minimum_axle_radial_clearance_mm'], places=12)
-        self.assertEqual(299, tooth['worst_clearance_pose_index'])
+        self.assertEqual(16, tooth['worst_clearance_pose_index'])
+        self.assertEqual([16, 74, 106, 164, 196, 254, 286, 344], tooth['minimum_clearance_pose_indices'])
         self.assertLess(tooth['maximum_pose_boundary_clearance_mm'], tooth['clearance_search_radius_mm'])
         self.assertTrue(fits['center_post']['invariant_under_crank_rotation'])
         self.assertTrue(fits['planet_axle']['invariant_under_crank_rotation'])
@@ -648,14 +649,22 @@ class STLArtifactTests(unittest.TestCase):
     def test_generator_regeneration_is_deterministic(self):
         with tempfile.TemporaryDirectory(prefix='cardan-regen-') as temporary:
             output = Path(temporary) / 'stl'
-            result = gen.generate(output_dir=output, metadata_path=Path(temporary) / 'dimensions.json',
+            metadata_path = Path(temporary) / 'dimensions.json'
+            result = gen.generate(output_dir=output, metadata_path=metadata_path,
                                   config=gen.make_config(), poses=360, quiet=True)
             self.assertEqual(0, result['audit']['rigid_body_collision_count'])
             for part in ('ring', 'planet', 'crank', 'base'):
-                filename = result['stl'][part]['file']
+                filename = Path(result['stl'][part]['file']).name
                 regenerated = (output / filename).read_bytes()
                 committed = (CAD / 'stl' / filename).read_bytes()
                 self.assertEqual(hashlib.sha256(committed).hexdigest(), hashlib.sha256(regenerated).hexdigest(), part)
+            committed_manifest = (CAD / 'dimensions.json').read_bytes()
+            regenerated_manifest = metadata_path.read_bytes()
+            self.assertEqual(
+                hashlib.sha256(committed_manifest).hexdigest(),
+                hashlib.sha256(regenerated_manifest).hexdigest(),
+                'dimensions.json is not byte deterministic',
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -777,6 +786,7 @@ class DocumentationHygieneTests(unittest.TestCase):
         self.assertIn('No physical print', worksheet)
         self.assertIn('January 25, 2027', readme)
         self.assertIn('January 25, 2027', worksheet)
+        self.assertNotIn('local-only', readme.lower())
 
     def test_openscad_reference_is_local_honest_and_dimensional(self):
         path = CAD / 'cardan_gear_reference.scad'

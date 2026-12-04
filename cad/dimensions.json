@@ -14,49 +14,49 @@
   "collision_and_clearance_audit": {
     "fits": {
       "axial_separations": {
-        "center_post_to_planet_bottom_mm": 0.40000000000000036,
-        "planet_top_above_ring_top_mm": 2.1000000000000014
+        "center_post_to_planet_bottom_mm": 0.4,
+        "planet_top_above_ring_top_mm": 2.1
       },
       "center_post": {
-        "crank_bore_faceted_inradius_mm": 5.299290530920676,
+        "crank_bore_faceted_inradius_mm": 5.299290531,
         "crank_bore_nominal_radius_mm": 5.3,
         "invariant_under_crank_rotation": true,
-        "minimum_radial_clearance_mm": 0.29929053092067637,
+        "minimum_radial_clearance_mm": 0.299290531,
         "post_radius_mm": 5.0
       },
       "intentional_bearing_contacts": {
         "crank_support_collar_to_planet_bottom_gap_mm": 0.0,
         "ring_bottom_on_base_top_gap_mm": 0.0
       },
-      "minimum_axle_radial_clearance_mm": 0.29896043763450475,
-      "minimum_listed_fdm_clearance_mm": 0.29896043763450475,
+      "minimum_axle_radial_clearance_mm": 0.298960438,
+      "minimum_listed_fdm_clearance_mm": 0.298960438,
       "planet_axle": {
         "invariant_under_crank_rotation": true,
-        "minimum_radial_clearance_mm": 0.29896043763450475,
+        "minimum_radial_clearance_mm": 0.298960438,
         "pin_radius_mm": 4.0,
-        "planet_bore_faceted_inradius_mm": 4.298960437634505,
+        "planet_bore_faceted_inradius_mm": 4.298960438,
         "planet_bore_nominal_radius_mm": 4.3
       },
       "static_horizontal_separations": {
         "crank_outer_to_ring_tooth_tip_mm": 16.0,
-        "ring_outer_to_base_locating_fence_mm": 0.3499999999999943
+        "ring_outer_to_base_locating_fence_mm": 0.35
       }
     },
-    "minimum_axle_radial_clearance_mm": 0.29896043763450475,
-    "minimum_fdm_clearance_mm": 0.29896043763450475,
-    "minimum_tooth_clearance_mm": 0.46007929730421343,
+    "minimum_axle_radial_clearance_mm": 0.298960438,
+    "minimum_fdm_clearance_mm": 0.298960438,
+    "minimum_tooth_clearance_mm": 0.460079296,
     "rigid_body_collision_count": 0,
     "rigid_body_pose_audit": {
       "angle_step_deg": 1.0,
       "collision_count": 0,
-      "minimum_clearance_across_all_checked_pairs_mm": 0.29896043763450475,
+      "minimum_clearance_across_all_checked_pairs_mm": 0.298960438,
       "minimum_clearance_by_pair_mm": {
-        "center_post_to_crank_bore_radial_mm": 0.29929053092067637,
-        "center_post_to_planet_bottom_axial_mm": 0.40000000000000036,
+        "center_post_to_crank_bore_radial_mm": 0.299290531,
+        "center_post_to_planet_bottom_axial_mm": 0.4,
         "crank_outer_to_ring_tooth_tip_horizontal_mm": 16.0,
-        "crank_planet_pin_to_planet_bore_radial_mm": 0.29896043763450475,
-        "planet_top_and_pointer_above_ring_top_axial_mm": 2.1000000000000014,
-        "ring_planet_tooth_boundaries_mm": 0.46007929730421343
+        "crank_planet_pin_to_planet_bore_radial_mm": 0.298960438,
+        "planet_top_and_pointer_above_ring_top_axial_mm": 2.1,
+        "ring_planet_tooth_boundaries_mm": 0.460079296
       },
       "poses_checked": 360,
       "scope": "nominal rigid-body interference audit; intentional resting contact of the stationary ring on the base plane is not counted as interpenetration"
@@ -66,15 +66,25 @@
       "clearance_search_radius_mm": 1.0,
       "collision_count": 0,
       "collisions": [],
-      "maximum_pose_boundary_clearance_mm": 0.5010497576812319,
-      "minimum_tooth_boundary_clearance_mm": 0.46007929730421343,
+      "maximum_pose_boundary_clearance_mm": 0.501049758,
+      "minimum_clearance_pose_indices": [
+        16,
+        74,
+        106,
+        164,
+        196,
+        254,
+        286,
+        344
+      ],
+      "minimum_tooth_boundary_clearance_mm": 0.460079296,
       "model": "exact faceted ring-inner-boundary versus faceted planet-outer-boundary polylines in the overlapping z interval",
       "planet_spin_per_crank_rad": -1.0,
       "planet_teeth": 16,
       "poses_checked": 360,
       "ring_teeth": 32,
-      "worst_clearance_pose_index": 299,
-      "worst_clearance_theta_deg": 299.0
+      "worst_clearance_pose_index": 16,
+      "worst_clearance_theta_deg": 16.0
     }
   },
   "dependencies": "Python standard library only",
@@ -100,34 +110,34 @@
       "center_post_embed_mm": 0.4,
       "center_post_radius_mm": 5.0,
       "center_post_top_print_z_mm": 10.2,
-      "depth_mm": 171.99999999999997,
+      "depth_mm": 172.0,
       "fence_inner_radius_mm": 79.35,
-      "fence_outer_radius_mm": 82.14999999999999,
-      "half_extent_mm": 85.99999999999999,
+      "fence_outer_radius_mm": 82.15,
+      "half_extent_mm": 86.0,
       "locating_fence_height_above_plate_mm": 1.4,
-      "nominal_ring_fence_radial_clearance_mm": 0.3499999999999943,
+      "nominal_ring_fence_radial_clearance_mm": 0.35,
       "plate_thickness_mm": 6.0,
       "ring_outer_max_radius_mm": 79.0,
       "stl": {
         "bounds": {
-          "max_x_mm": 85.99999999999999,
-          "max_y_mm": 85.99999999999999,
+          "max_x_mm": 86.0,
+          "max_y_mm": 86.0,
           "max_z_mm": 10.2,
-          "min_x_mm": -85.99999999999999,
-          "min_y_mm": -85.99999999999999,
+          "min_x_mm": -86.0,
+          "min_y_mm": -86.0,
           "min_z_mm": 0.0,
-          "span_x_mm": 171.99999999999997,
-          "span_y_mm": 171.99999999999997,
+          "span_x_mm": 172.0,
+          "span_y_mm": 172.0,
           "span_z_mm": 10.2
         },
         "bytes": 97684,
         "edge_count": 2928,
         "file": "stl/cardan_baseplate.stl",
-        "sha256": "a34356247c97bda083841d45dbc0691242c27c82bf60a55f13b2ba5cb24ba9c1",
-        "signed_volume_mm3": 178937.6247104527,
+        "sha256": "c77ecfd9bb2d6fc0ee3b8bcb0d3c6c2c7da3b3ef0071d4917fd34c8a873fe442",
+        "signed_volume_mm3": 178937.624710506,
         "triangles": 1952
       },
-      "width_mm": 171.99999999999997
+      "width_mm": 172.0
     },
     "crank": {
       "center_bore_nominal_radius_mm": 5.3,
@@ -154,20 +164,20 @@
       "stl": {
         "bounds": {
           "max_x_mm": 44.0,
-          "max_y_mm": 13.999988381697523,
+          "max_y_mm": 13.999988382,
           "max_z_mm": 14.8,
           "min_x_mm": -12.0,
-          "min_y_mm": -13.999988381697522,
+          "min_y_mm": -13.999988382,
           "min_z_mm": 0.0,
           "span_x_mm": 56.0,
-          "span_y_mm": 27.999976763395047,
+          "span_y_mm": 27.999976764,
           "span_z_mm": 14.8
         },
         "bytes": 105684,
         "edge_count": 3168,
         "file": "stl/cardan_crank_arm.stl",
-        "sha256": "a79324366af4d0d7c11719969bce8592fd937e3628938386695a3ac0be3fde88",
-        "signed_volume_mm3": 5310.681034753481,
+        "sha256": "ff617549a1c48945a270e4561e76cf06e747f78dd70042fcf1ec368d982f5698",
+        "signed_volume_mm3": 5310.681034716,
         "triangles": 2112
       }
     },
@@ -175,7 +185,7 @@
       "bore_nominal_diameter_mm": 8.6,
       "bore_nominal_radius_mm": 4.3,
       "dimensions": {
-        "base_radius_mm": 30.07016386514907,
+        "base_radius_mm": 30.070163865,
         "outline_points": 288,
         "pitch_diameter_mm": 64.0,
         "pitch_radius_mm": 32.0,
@@ -213,8 +223,8 @@
         "bytes": 129684,
         "edge_count": 3888,
         "file": "stl/cardan_planet_16t_pointer.stl",
-        "sha256": "e5acf6b719ecfb9391094a67dc16e0bd7877ed8112eb14ded4d685d53efb2936",
-        "signed_volume_mm3": 28602.081538922666,
+        "sha256": "542708cd8f15774427b53809fb8ec8fbd500269ea951d8620beae93d6374c22d",
+        "signed_volume_mm3": 28602.081539384,
         "triangles": 2592
       }
     },
@@ -230,27 +240,27 @@
         "tip_radius_mm": 60.0
       },
       "mesh_phase_deg": 5.625,
-      "outer_max_radius_mm": 78.99775421558722,
+      "outer_max_radius_mm": 78.997754216,
       "outer_mean_radius_mm": 78.0,
-      "outer_min_radius_mm": 77.37915965567858,
+      "outer_min_radius_mm": 77.379159656,
       "phase_reason": "ring is rotated half a ring-tooth pitch so a planet tooth center can occupy local +X at theta=0",
       "stl": {
         "bounds": {
-          "max_x_mm": 78.99775421558721,
-          "max_y_mm": 78.99775421558721,
+          "max_x_mm": 78.997754216,
+          "max_y_mm": 78.997754216,
           "max_z_mm": 12.0,
-          "min_x_mm": -78.99775421558721,
-          "min_y_mm": -78.99775421558721,
+          "min_x_mm": -78.997754216,
+          "min_y_mm": -78.997754216,
           "min_z_mm": 0.0,
-          "span_x_mm": 157.99550843117441,
-          "span_y_mm": 157.99550843117441,
+          "span_x_mm": 157.995508432,
+          "span_y_mm": 157.995508432,
           "span_z_mm": 12.0
         },
         "bytes": 230484,
         "edge_count": 6912,
         "file": "stl/cardan_ring_32t.stl",
-        "sha256": "4bcbc15e3c66aaf97d9fed93b17502f9c965622472b30756e29be525115e65f0",
-        "signed_volume_mm3": 69899.52372353233,
+        "sha256": "47844dd9bdc6f876dcfe41ee0c8ff2e945d3b223f272161a278d9df127287426",
+        "signed_volume_mm3": 69899.52372353,
         "triangles": 4608
       }
     }

@@ -1,6 +1,6 @@
 # CardanGearLab
 
-**CardanGearLab — Tusi-Couple 2:1 Hypocycloid Straight-Line Gear CAD Kit** is a zero-dependency, local-only mathematics and procedural-CAD project. It demonstrates the Tusi couple, also called the Cardan-circles theorem: when a circular planet gear rolls inside a fixed internal ring gear of exactly twice its pitch diameter, every point on the planet pitch circle travels on a straight diameter.
+**CardanGearLab — Tusi-Couple 2:1 Hypocycloid Straight-Line Gear CAD Kit** is a zero-dependency mathematics and procedural-CAD project. It demonstrates the Tusi couple, also called the Cardan-circles theorem: when a circular planet gear rolls inside a fixed internal ring gear of exactly twice its pitch diameter, every point on the planet pitch circle travels on a straight diameter.
 
 **Build status: CAD-render-only.** This repository contains procedural CAD, a deterministic geometry audit, documentation, and an offline browser simulation. It does **not** claim that the parts have been physically printed, assembled, measured, photographed, registered, or submitted anywhere.
 
@@ -100,8 +100,8 @@ Current deterministic results:
 |---|---:|
 | crank poses checked | 360 |
 | rigid-body tooth-boundary collisions | 0 |
-| minimum tooth boundary clearance | 0.460079297 mm |
-| pose of minimum tooth clearance | 299 deg |
+| minimum tooth boundary clearance | 0.460079296 mm |
+| first pose of minimum tooth clearance | 16 deg, with symmetry-tied poses at 16, 74, 106, 164, 196, 254, 286, and 344 deg |
 | maximum pose boundary clearance | 0.501049758 mm |
 | minimum axle radial clearance | 0.298960438 mm |
 | center-post to crank-bore radial clearance | 0.299290531 mm |
@@ -209,7 +209,7 @@ The test suite checks, among other things:
 - The 360-pose audit is discrete in crank angle, although each pose uses exact segment-to-segment polyline geometry for the faceted STL boundary.
 - The audit does not model elasticity, friction, backlash-induced impact, bearing tilt, fastener preload, or manufacturing error.
 - The OpenSCAD file is a readable reference assembly with simplified teeth; the Python-generated STLs are the fabrication artifacts.
-- Nothing in this repository performs contest registration, publication, deployment, or submission.
+- This repository contains no contest registration, hosting deployment, or submission automation; any public preview hosting is managed outside these files.
 
 ## License
 

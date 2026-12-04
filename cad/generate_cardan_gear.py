@@ -17,12 +17,42 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import struct
 from pathlib import Path
 
 TAU = math.tau if hasattr(math, 'tau') else math.pi * 2.0
 ROOT = Path(__file__).resolve().parent
 EPS = 1.0e-12
+
+CANONICAL_FLOAT_DECIMALS = 9
+
+
+def canonical_float(value):
+    rounded = round(float(value), CANONICAL_FLOAT_DECIMALS)
+    return 0.0 if rounded == 0.0 else rounded
+
+
+def canonical_point(point):
+    return tuple(canonical_float(component) for component in point)
+
+
+def canonical_point2(point):
+    return (canonical_float(point[0]), canonical_float(point[1]))
+
+
+def canonicalize_triangles(triangles):
+    return [tuple(canonical_point(vertex) for vertex in triangle) for triangle in triangles]
+
+
+def canonicalize_json(value):
+    if isinstance(value, float):
+        return canonical_float(value)
+    if isinstance(value, dict):
+        return {key: canonicalize_json(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [canonicalize_json(item) for item in value]
+    return value
 
 # Default design family.  Ring teeth must remain exactly twice planet teeth;
 # module, backlash, and counts are exposed as command-line parameters.
@@ -380,13 +410,15 @@ def phased_ring_outline(config):
         config['ring_teeth'], config['module_mm'], config['backlash_total_mm']
     )
     phase = config['ring_mesh_phase_rad']
-    return rotate_loop(points, phase), [angle + phase for angle in angles], dimensions
+    rotated = [canonical_point2(point) for point in rotate_loop(points, phase)]
+    return rotated, [angle + phase for angle in angles], dimensions
 
 
 def planet_outline(config):
-    return external_gear_contour(
+    points, angles, dimensions = external_gear_contour(
         config['planet_teeth'], config['module_mm'], config['backlash_total_mm']
     )
+    return [canonical_point2(point) for point in points], angles, dimensions
 
 
 # ---------------------------------------------------------------------------
@@ -512,7 +544,7 @@ def mesh_bounds(triangles):
 
 
 def quantized_vertex(point):
-    return (round(point[0], 9), round(point[1], 9), round(point[2], 9))
+    return canonical_point(point)
 
 
 def watertight_edge_report(triangles):
@@ -873,8 +905,9 @@ def tooth_collision_audit(config, poses=360, planet_scale=1.0):
     pose_distances = []
     for pose in range(poses):
         theta = TAU * pose / poses
-        moved = pose_planet_outline(planet, theta, config['orbit_radius_mm'])
-        crosses, distance = boundary_clearance(ring, moved, search_radius=1.0)
+        moved = [canonical_point2(point) for point in pose_planet_outline(planet, theta, config['orbit_radius_mm'])]
+        crosses, raw_distance = boundary_clearance(ring, moved, search_radius=1.0)
+        distance = canonical_float(raw_distance)
         center = (config['orbit_radius_mm'] * math.cos(theta),
                   config['orbit_radius_mm'] * math.sin(theta))
         inside_ring_void = point_in_polygon(center, ring)
@@ -902,6 +935,7 @@ def tooth_collision_audit(config, poses=360, planet_scale=1.0):
         'minimum_tooth_boundary_clearance_mm': min_distance,
         'worst_clearance_pose_index': worst_pose,
         'worst_clearance_theta_deg': (360.0 * worst_pose / poses) if worst_pose is not None else None,
+        'minimum_clearance_pose_indices': [pose for pose, distance in enumerate(pose_distances) if distance == min_distance],
         'maximum_pose_boundary_clearance_mm': max(pose_distances),
         'clearance_search_radius_mm': 1.0,
         'model': 'exact faceted ring-inner-boundary versus faceted planet-outer-boundary polylines in the overlapping z interval',
@@ -1037,7 +1071,10 @@ def write_binary_stl(path, triangles, header_text):
         output.write(header)
         output.write(struct.pack('<I', count))
         for a, b, c in triangles:
-            normal = normal_for(a, b, c)
+            a = canonical_point(a)
+            b = canonical_point(b)
+            c = canonical_point(c)
+            normal = canonical_point(normal_for(a, b, c))
             output.write(struct.pack('<3f', *normal))
             output.write(struct.pack('<3f', *a))
             output.write(struct.pack('<3f', *b))
@@ -1071,6 +1108,7 @@ def build_all_parts(config):
     parts = {}
     for name, builder in builders.items():
         triangles, metadata = builder(config)
+        triangles = canonicalize_triangles(triangles)
         validation = validate_closed_positive_mesh(name, triangles)
         parts[name] = {
             'triangles': triangles,
@@ -1107,7 +1145,7 @@ def generate(output_dir=None, metadata_path=None, config=None, poses=360, quiet=
         path = output_dir / names[part]
         count = write_binary_stl(path, triangles_meta['triangles'], headers[part])
         stl_info[part] = {
-            'file': 'stl/' + names[part] if output_dir == (ROOT / 'stl') else names[part],
+            'file': os.path.relpath(str(path), str(metadata_path.parent)).replace(os.sep, '/'),
             'triangles': count,
             'bytes': path.stat().st_size,
             'sha256': sha256_file(path),
@@ -1186,7 +1224,7 @@ def generate(output_dir=None, metadata_path=None, config=None, poses=360, quiet=
             'audit_scope': 'nominal CAD rigid-body geometry only; not a measurement of plastic, friction, printer error, or wear',
         },
     }
-    metadata_path.write_text(json.dumps(dimensions, indent=2, sort_keys=True) + '\n', encoding='ascii')
+    metadata_path.write_text(json.dumps(canonicalize_json(dimensions), indent=2, sort_keys=True) + '\n', encoding='ascii')
 
     if not quiet:
         print('Generated CardanGearLab CAD artifacts:')
