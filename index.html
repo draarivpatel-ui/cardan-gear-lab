@@ -520,9 +520,10 @@
       probe: document.getElementById('runtime-probe')
     };
 
+    var reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
     var state = {
       theta: Number(elements.angle.value) * Math.PI / 180,
-      playing: true,
+      playing: !reducedMotionQuery.matches,
       speed: Number(elements.speed.value),
       customRatio: Number(elements.offset.value),
       demo: null,
@@ -1152,9 +1153,22 @@
         canvasPresent: Boolean(canvas && ctx),
         controlsPresent: Boolean(elements.judgeDemo && elements.cancelDemo && elements.exportSvg)
       };
+      probeData.reducedMotion = reducedMotionQuery.matches;
+      probeData.playingAtStartup = state.playing;
       elements.probe.textContent = JSON.stringify(probeData);
     }
 
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', function (event) {
+        if (event.matches) {
+          state.playing = false;
+          elements.playPause.textContent = 'Resume';
+        }
+        updateRuntimeProbe();
+      });
+    }
+
+    elements.playPause.textContent = state.playing ? 'Pause' : 'Resume';
     resizeCanvas();
     updateOutputs();
     updateRuntimeProbe();

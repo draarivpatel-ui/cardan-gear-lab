@@ -700,6 +700,9 @@ class OfflineStudioTests(unittest.TestCase):
         self.assertIn('(MODEL.r - markerRadius) * Math.sin(theta)', text)
         self.assertIn('x = 2r cos(theta), y = 0', text)
         self.assertIn('straightLineAudit', text)
+        self.assertIn('prefers-reduced-motion: reduce', text)
+        self.assertIn('playing: !reducedMotionQuery.matches', text)
+        self.assertIn('probeData.reducedMotion', text)
 
     def test_headless_chrome_runtime_math_svg_and_demo_cancel(self):
         with headless_chrome() as session:
