@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>CardanGearLab — Tusi-Couple Straight-Line Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111a2e;
+      --panel-2: #162238;
+      --ink: #edf3ff;
+      --muted: #9eb0cf;
+      --faint: #536481;
+      --line: #2a3a58;
+      --accent: #ffb92e;
+      --pitch: #ff4d5e;
+      --interior: #39d5ff;
+      --exterior: #ff9f43;
+      --custom: #c678ff;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(57, 213, 255, 0.12), transparent 30rem),
+        radial-gradient(circle at 78% 18%, rgba(255, 185, 46, 0.11), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      padding: 28px clamp(18px, 4vw, 48px) 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.65rem, 3.4vw, 3rem);
+      letter-spacing: -0.035em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    p { line-height: 1.5; }
+
+    .subtitle {
+      max-width: 76rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--muted);
+      background: rgba(17, 26, 46, 0.74);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .badge.good { color: var(--good); border-color: rgba(74, 222, 128, 0.42); }
+    .badge.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.42); }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 390px);
+      gap: 18px;
+      padding: 18px clamp(14px, 3vw, 42px) 32px;
+    }
+
+    .stage-card, .control-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(22, 34, 56, 0.92), rgba(12, 18, 33, 0.96));
+      box-shadow: 0 18px 42px var(--shadow);
+    }
+
+    .stage-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+    }
+
+    #stage {
+      display: block;
+      width: 100%;
+      height: min(72vh, 760px);
+      min-height: 430px;
+      background: #08101e;
+    }
+
+    .scene-caption {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      pointer-events: none;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .caption-main {
+      border: 1px solid rgba(42, 58, 88, 0.86);
+      border-radius: 12px;
+      padding: 8px 11px;
+      background: rgba(8, 16, 30, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .caption-equation {
+      color: var(--pitch);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .control-card {
+      padding: 16px;
+    }
+
+    .control-grid {
+      display: grid;
+      gap: 13px;
+    }
+
+    label.control-row {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .control-row span.value-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    output {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 32px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    input[type="checkbox"] { accent-color: var(--accent); }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid rgba(255, 185, 46, 0.42);
+      border-radius: 11px;
+      padding: 9px 12px;
+      color: #171102;
+      background: linear-gradient(180deg, #ffd46a, #ffb92e);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: var(--panel-2);
+    }
+
+    button.danger {
+      color: #fff4f5;
+      border-color: rgba(255, 77, 94, 0.55);
+      background: #8d2634;
+    }
+
+    button:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(57, 213, 255, 0.45);
+      outline-offset: 2px;
+    }
+
+    .demo-meter {
+      overflow: hidden;
+      height: 10px;
+      border-radius: 999px;
+      background: #07101e;
+      border: 1px solid var(--line);
+      margin: 10px 0 8px;
+    }
+
+    #demo-progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pitch), var(--accent), var(--good));
+      transition: width 120ms linear;
+    }
+
+    .demo-readout {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    #demo-status {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .proof {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .proof .equation {
+      margin: 9px 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #08101e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 0.78em;
+      height: 0.78em;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: var(--swatch);
+      box-shadow: 0 0 10px var(--swatch);
+    }
+
+    .audit-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .audit-list strong {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    footer {
+      padding: 16px clamp(18px, 4vw, 48px) 28px;
+      color: var(--faint);
+      border-top: 1px solid var(--line);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      #stage { height: min(66vh, 620px); }
+    }
+
+    @media (max-width: 620px) {
+      header { padding-top: 20px; }
+      main { padding-left: 10px; padding-right: 10px; }
+      .scene-caption { align-items: flex-start; flex-direction: column; }
+      .caption-equation { white-space: normal; }
+      .check-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CardanGearLab</h1>
+    <p class="subtitle">
+      Interactive offline proof of the 2:1 Tusi couple / Cardan circles: a planet gear whose
+      pitch radius is exactly half the fixed internal ring pitch radius makes every point on
+      its pitch circle traverse a straight diameter.
+    </p>
+    <div class="badges" aria-label="project properties">
+      <span class="badge good">offline single file</span>
+      <span class="badge good">zero external dependencies</span>
+      <span class="badge">CAD simulation</span>
+      <span class="badge warn">no physical print claim</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-card" aria-label="Tusi couple animation">
+      <canvas id="stage" width="1100" height="760">
+        This interactive Tusi-couple proof requires an HTML5 canvas capable browser.
+      </canvas>
+      <div class="scene-caption">
+        <span class="caption-main" id="scene-caption">Pitch-circle point: exact straight diameter</span>
+        <span class="caption-equation">x = 2r cos(theta), y = 0</span>
+      </div>
+    </section>
+
+    <aside>
+      <section class="control-card" aria-labelledby="controls-title">
+        <h2 id="controls-title">Interactive controls</h2>
+        <div class="control-grid">
+          <label class="control-row" for="angle-control">
+            <span class="value-line"><span>Crank angle theta</span><output id="angle-output">20.1°</output></span>
+            <input id="angle-control" type="range" min="0" max="360" step="0.1" value="20.1">
+          </label>
+
+          <label class="control-row" for="speed-control">
+            <span class="value-line"><span>Orbit speed</span><output id="speed-output">0.090 rev/s</output></span>
+            <input id="speed-control" type="range" min="0" max="0.25" step="0.005" value="0.09">
+          </label>
+
+          <label class="control-row" for="offset-control">
+            <span class="value-line"><span>Custom marker radius d/r</span><output id="offset-output">1.000</output></span>
+            <input id="offset-control" type="range" min="0.35" max="1.55" step="0.005" value="1">
+          </label>
+        </div>
+
+        <div class="check-grid" style="margin-top: 12px;">
+          <label class="check"><input id="show-pitch" type="checkbox" checked> pitch point d=r</label>
+          <label class="check"><input id="show-interior" type="checkbox" checked> interior d=0.62r</label>
+          <label class="check"><input id="show-exterior" type="checkbox" checked> exterior d=1.30r</label>
+          <label class="check"><input id="show-custom" type="checkbox" checked> custom marker</label>
+          <label class="check"><input id="show-trails" type="checkbox" checked> traced curves</label>
+          <label class="check"><input id="show-gears" type="checkbox" checked> gear schematic</label>
+        </div>
+
+        <div class="button-row">
+          <button id="play-pause" class="secondary" type="button">Pause</button>
+          <button id="reset-trails" class="secondary" type="button">Reset traces</button>
+          <button id="export-svg" type="button">Export SVG</button>
+        </div>
+      </section>
+
+      <section class="control-card" aria-labelledby="demo-title">
+        <h2 id="demo-title">30-second judge demo</h2>
+        <div class="button-row" style="margin-top: 0;">
+          <button id="judge-demo" type="button">Start 30 s judge demo</button>
+          <button id="cancel-demo" class="danger" type="button" disabled>Cancel demo</button>
+        </div>
+        <div class="demo-meter" aria-hidden="true"><div id="demo-progress"></div></div>
+        <div class="demo-readout"><span id="demo-countdown">30.0 s</span><span id="demo-phase-label">ready</span></div>
+        <p id="demo-status">Runs through the straight-line proof, interior/exterior trochoids, and CAD clearance summary. Cancel and replay are always available.</p>
+      </section>
+
+      <section class="control-card proof" aria-labelledby="proof-title">
+        <h2 id="proof-title">Exact proof</h2>
+        <p>
+          The planet center moves on a circle of radius r because the fixed ring pitch radius is 2r:
+        </p>
+        <div class="equation">C(theta) = (r cos theta, r sin theta)</div>
+        <p>
+          Rolling inside the fixed ring gives planet spin -theta. For a marker at radius d on the
+          local +X ray, the marker vector is (d cos theta, -d sin theta). Therefore:
+        </p>
+        <div class="equation">P(theta) = ((r+d) cos theta, (r-d) sin theta)</div>
+        <p>
+          On the pitch circle, d = r, so the sine coefficient vanishes exactly:
+        </p>
+        <div class="equation">P(theta) = (2r cos theta, 0)</div>
+        <p id="ellipse-readout">
+          For d ≠ r the same derivation gives an axis-aligned ellipse with semi-axes |r+d| and |r-d|.
+        </p>
+        <p>
+          This also covers any initial angular phase delta: the sum-to-product identities give
+          <em>P = 2r cos(theta − delta/2)(cos(delta/2), sin(delta/2))</em>, so only the diameter's
+          orientation changes, never its straightness.
+        </p>
+        <div class="legend" aria-label="curve legend">
+          <span style="--swatch: var(--pitch);">pitch-circle point: degenerate ellipse / diameter</span>
+          <span style="--swatch: var(--interior);">interior point: elliptical hypotrochoid</span>
+          <span style="--swatch: var(--exterior);">exterior point: extended elliptical trochoid</span>
+          <span style="--swatch: var(--custom);">custom marker selected by slider</span>
+        </div>
+      </section>
+
+      <section class="control-card" aria-labelledby="audit-title">
+        <h2 id="audit-title">CAD audit constants</h2>
+        <ul class="audit-list">
+          <li>ring/planet teeth: <strong>32 / 16</strong></li>
+          <li>pitch radii: <strong>64 mm / 32 mm</strong></li>
+          <li>360-pose tooth minimum: <strong>0.460079297 mm</strong></li>
+          <li>minimum axle radial clearance: <strong>0.298960438 mm</strong></li>
+          <li>rigid-body boundary collisions: <strong>0</strong></li>
+          <li>scope: <strong>nominal CAD geometry, not printed plastic</strong></li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    CardanGearLab is a local mathematical visualization and procedural-CAD kit. This page makes no
+    claim that parts have been physically printed, measured, photographed, registered, or submitted.
+  </footer>
+
+  <pre id="runtime-probe" hidden></pre>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var TAU = Math.PI * 2;
+    var DEMO_DURATION_MS = 30000;
+    var MODEL = {
+      r: 32.0,
+      ringPitch: 64.0,
+      ringTip: 60.0,
+      ringRoot: 69.0,
+      ringOuter: 79.0,
+      planetTip: 36.0,
+      planetRoot: 27.0,
+      interiorRatio: 0.62,
+      exteriorRatio: 1.30,
+      cadAudit: {
+        poses: 360,
+        toothMinimumMm: 0.46007929730421343,
+        axleMinimumMm: 0.29896043763450475,
+        collisions: 0
+      }
+    };
+
+    var canvas = document.getElementById('stage');
+    var ctx = canvas.getContext('2d');
+    var elements = {
+      angle: document.getElementById('angle-control'),
+      angleOutput: document.getElementById('angle-output'),
+      speed: document.getElementById('speed-control'),
+      speedOutput: document.getElementById('speed-output'),
+      offset: document.getElementById('offset-control'),
+      offsetOutput: document.getElementById('offset-output'),
+      showPitch: document.getElementById('show-pitch'),
+      showInterior: document.getElementById('show-interior'),
+      showExterior: document.getElementById('show-exterior'),
+      showCustom: document.getElementById('show-custom'),
+      showTrails: document.getElementById('show-trails'),
+      showGears: document.getElementById('show-gears'),
+      playPause: document.getElementById('play-pause'),
+      resetTrails: document.getElementById('reset-trails'),
+      exportSvg: document.getElementById('export-svg'),
+      judgeDemo: document.getElementById('judge-demo'),
+      cancelDemo: document.getElementById('cancel-demo'),
+      demoProgress: document.getElementById('demo-progress'),
+      demoCountdown: document.getElementById('demo-countdown'),
+      demoPhaseLabel: document.getElementById('demo-phase-label'),
+      demoStatus: document.getElementById('demo-status'),
+      sceneCaption: document.getElementById('scene-caption'),
+      ellipseReadout: document.getElementById('ellipse-readout'),
+      probe: document.getElementById('runtime-probe')
+    };
+
+    var state = {
+      theta: Number(elements.angle.value) * Math.PI / 180,
+      playing: true,
+      speed: Number(elements.speed.value),
+      customRatio: Number(elements.offset.value),
+      demo: null,
+      lastTime: null,
+      viewWidth: 1100,
+      viewHeight: 760,
+      trails: {
+        pitch: [],
+        interior: [],
+        exterior: [],
+        custom: []
+      }
+    };
+
+    function centerAt(theta) {
+      return {
+        x: MODEL.r * Math.cos(theta),
+        y: MODEL.r * Math.sin(theta)
+      };
+    }
+
+    function trochoidPoint(theta, markerRadius) {
+      return {
+        x: (MODEL.r + markerRadius) * Math.cos(theta),
+        y: (MODEL.r - markerRadius) * Math.sin(theta)
+      };
+    }
+
+    function assemblyPoint(theta, markerRadius) {
+      var c = centerAt(theta);
+      var spin = -theta;
+      return {
+        x: c.x + markerRadius * Math.cos(spin),
+        y: c.y + markerRadius * Math.sin(spin)
+      };
+    }
+
+    function ratioPoint(theta, ratio) {
+      return trochoidPoint(theta, ratio * MODEL.r);
+    }
+
+    function straightLineAudit(samples) {
+      var worst = 0;
+      var count = Math.max(8, Math.floor(samples || 720));
+      for (var i = 0; i < count; i += 1) {
+        var theta = TAU * i / count;
+        var assembled = assemblyPoint(theta, MODEL.r);
+        var expectedX = 2 * MODEL.r * Math.cos(theta);
+        worst = Math.max(worst, Math.abs(assembled.x - expectedX), Math.abs(assembled.y));
+      }
+      return worst;
+    }
+
+    function ellipseParameters(ratio) {
+      var d = ratio * MODEL.r;
+      return {
+        xSemiAxis: Math.abs(MODEL.r + d),
+        ySemiAxis: Math.abs(MODEL.r - d),
+        degeneratesToDiameter: ratio === 1
+      };
+    }
+
+    function resetTrails() {
+      state.trails.pitch.length = 0;
+      state.trails.interior.length = 0;
+      state.trails.exterior.length = 0;
+      state.trails.custom.length = 0;
+    }
+
+    function appendTrail(name, point) {
+      var trail = state.trails[name];
+      var last = trail[trail.length - 1];
+      if (!last || Math.hypot(point.x - last.x, point.y - last.y) > 0.18) {
+        trail.push({x: point.x, y: point.y});
+      }
+      if (trail.length > 1500) {
+        trail.splice(0, trail.length - 1500);
+      }
+    }
+
+    function resizeCanvas() {
+      var rect = canvas.getBoundingClientRect();
+      var cssWidth = Math.max(320, rect.width || 1100);
+      var cssHeight = Math.max(360, rect.height || 760);
+      var ratio = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      var pixelWidth = Math.round(cssWidth * ratio);
+      var pixelHeight = Math.round(cssHeight * ratio);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
+      state.viewWidth = cssWidth;
+      state.viewHeight = cssHeight;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function viewTransform() {
+      var scale = Math.min(state.viewWidth / 218, state.viewHeight / 190);
+      return {
+        cx: state.viewWidth * 0.5,
+        cy: state.viewHeight * 0.5,
+        scale: scale
+      };
+    }
+
+    function screen(point, view) {
+      return {
+        x: view.cx + point.x * view.scale,
+        y: view.cy - point.y * view.scale
+      };
+    }
+
+    function pathCircle(center, radius, view) {
+      var p = screen(center, view);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius * view.scale, 0, TAU);
+    }
+
+    function drawCircle(center, radius, stroke, width, dash) {
+      var view = viewTransform();
+      ctx.save();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      pathCircle(center, radius, view);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLineModel(a, b, color, width, dash) {
+      var view = viewTransform();
+      var pa = screen(a, view);
+      var pb = screen(b, view);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawModelPoint(point, color, radius, label) {
+      var view = viewTransform();
+      var p = screen(point, view);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, TAU);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if (label) {
+        ctx.fillStyle = 'rgba(237,243,255,0.92)';
+        ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(label, p.x + 10, p.y - 9);
+      }
+      ctx.restore();
+    }
+
+    function drawTrail(points, color, width) {
+      if (!elements.showTrails.checked || points.length < 2) {
+        return;
+      }
+      var view = viewTransform();
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      for (var i = 0; i < points.length; i += 1) {
+        var p = screen(points[i], view);
+        if (i === 0) {
+          ctx.moveTo(p.x, p.y);
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEllipseTheory(ratio, color, width) {
+      var params = ellipseParameters(ratio);
+      var view = viewTransform();
+      var center = screen({x: 0, y: 0}, view);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.globalAlpha = 0.30;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.ellipse(center.x, center.y, params.xSemiAxis * view.scale, params.ySemiAxis * view.scale, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGrid() {
+      var width = state.viewWidth;
+      var height = state.viewHeight;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(90,112,150,0.12)';
+      ctx.lineWidth = 1;
+      for (var x = 0; x < width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (var y = 0; y < height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGearSchematic(center, theta) {
+      var i;
+      var a;
+      // Internal-ring schematic teeth: short inward radial ticks at 32 pitch positions.
+      for (i = 0; i < 32; i += 1) {
+        a = TAU * i / 32 + Math.PI / 32;
+        drawLineModel(
+          {x: MODEL.ringTip * Math.cos(a), y: MODEL.ringTip * Math.sin(a)},
+          {x: MODEL.ringRoot * Math.cos(a), y: MODEL.ringRoot * Math.sin(a)},
+          'rgba(88,141,255,0.25)', 1.2, []
+        );
+      }
+      // Planet schematic teeth rotate at exactly -theta around the moving center.
+      for (i = 0; i < 16; i += 1) {
+        a = TAU * i / 16 - theta;
+        drawLineModel(
+          {x: center.x + MODEL.planetRoot * Math.cos(a), y: center.y + MODEL.planetRoot * Math.sin(a)},
+          {x: center.x + MODEL.planetTip * Math.cos(a), y: center.y + MODEL.planetTip * Math.sin(a)},
+          'rgba(255,159,67,0.42)', 1.5, []
+        );
+      }
+    }
+
+    function drawTextBlock(lines, x, y) {
+      ctx.save();
+      ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(237,243,255,0.86)';
+      lines.forEach(function (line, index) {
+        ctx.fillText(line, x, y + index * 17);
+      });
+      ctx.restore();
+    }
+
+    function render() {
+      resizeCanvas();
+      ctx.clearRect(0, 0, state.viewWidth, state.viewHeight);
+      drawGrid();
+
+      var theta = state.theta;
+      var center = centerAt(theta);
+      var pitch = ratioPoint(theta, 1);
+      var interior = ratioPoint(theta, MODEL.interiorRatio);
+      var exterior = ratioPoint(theta, MODEL.exteriorRatio);
+      var custom = ratioPoint(theta, state.customRatio);
+
+      appendTrail('pitch', pitch);
+      appendTrail('interior', interior);
+      appendTrail('exterior', exterior);
+      appendTrail('custom', custom);
+
+      // Reference circles and exact diameter.
+      drawCircle({x: 0, y: 0}, MODEL.ringPitch, 'rgba(88,141,255,0.70)', 2, [9, 7]);
+      drawCircle({x: 0, y: 0}, MODEL.ringOuter, 'rgba(88,141,255,0.16)', 5, []);
+      drawCircle({x: 0, y: 0}, MODEL.r, 'rgba(158,176,207,0.36)', 1.3, [3, 6]);
+      drawLineModel({x: -MODEL.ringPitch, y: 0}, {x: MODEL.ringPitch, y: 0}, 'rgba(255,77,94,0.52)', 5, []);
+
+      if (elements.showGears.checked) {
+        drawGearSchematic(center, theta);
+      }
+
+      // Theoretical ellipse guides.
+      drawEllipseTheory(1, '#ff4d5e', 1.5);
+      if (elements.showInterior.checked) {
+        drawEllipseTheory(MODEL.interiorRatio, '#39d5ff', 1.4);
+      }
+      if (elements.showExterior.checked) {
+        drawEllipseTheory(MODEL.exteriorRatio, '#ff9f43', 1.4);
+      }
+      if (elements.showCustom.checked) {
+        drawEllipseTheory(state.customRatio, '#c678ff', 1.2);
+      }
+
+      // Trails under active mechanism.
+      drawTrail(state.trails.interior, '#39d5ff', 2.0);
+      drawTrail(state.trails.exterior, '#ff9f43', 2.0);
+      drawTrail(state.trails.custom, '#c678ff', 1.8);
+      drawTrail(state.trails.pitch, '#ff4d5e', 2.6);
+
+      // Crank, moving planet pitch circle, and rotating marker ray.
+      drawLineModel({x: 0, y: 0}, center, '#ffcf5a', 4, []);
+      drawCircle(center, MODEL.r, 'rgba(255,159,67,0.82)', 2.2, []);
+      drawLineModel(center, pitch, '#edf3ff', 2.2, []);
+
+      // Moving points.
+      if (elements.showInterior.checked) {
+        drawModelPoint(interior, '#39d5ff', 5.2, 'interior ellipse');
+      }
+      if (elements.showExterior.checked) {
+        drawModelPoint(exterior, '#ff9f43', 5.2, 'exterior ellipse');
+      }
+      if (elements.showCustom.checked) {
+        drawModelPoint(custom, '#c678ff', 5.2, 'custom');
+      }
+      if (elements.showPitch.checked) {
+        drawModelPoint(pitch, '#ff4d5e', 7.0, 'pitch point');
+      }
+      drawModelPoint(center, '#ffcf5a', 4.4, null);
+      drawModelPoint({x: 0, y: 0}, '#8da2c4', 4.2, null);
+
+      drawTextBlock([
+        'fixed ring pitch R = 2r = 64 mm',
+        'planet pitch r = 32 mm',
+        'planet spin = -theta (schematic teeth)'
+      ], 18, 26);
+    }
+
+    function updateOutputs() {
+      var degrees = ((state.theta % TAU) + TAU) % TAU * 180 / Math.PI;
+      elements.angleOutput.value = degrees.toFixed(1) + '°';
+      if (document.activeElement !== elements.angle) {
+        elements.angle.value = degrees.toFixed(1);
+      }
+      elements.speedOutput.value = state.speed.toFixed(3) + ' rev/s';
+      elements.offsetOutput.value = state.customRatio.toFixed(3);
+      var ep = ellipseParameters(state.customRatio);
+      elements.ellipseReadout.textContent = 'Custom d/r = ' + state.customRatio.toFixed(3) +
+        ': ellipse semi-axes |r+d| = ' + ep.xSemiAxis.toFixed(2) + ' mm and |r-d| = ' +
+        ep.ySemiAxis.toFixed(2) + ' mm; d = r collapses the vertical axis exactly to zero.';
+    }
+
+    function demoPhase(elapsedMs) {
+      if (elapsedMs < 8000) {
+        return {
+          label: 'phase 1/4: exact diameter',
+          caption: 'Pitch-circle point: y coefficient is exactly zero',
+          status: 'The red pitch-circle marker stays on the horizontal diameter while the planet makes a rolling orbit.'
+        };
+      }
+      if (elapsedMs < 15500) {
+        return {
+          label: 'phase 2/4: interior trochoid',
+          caption: 'Interior point: nonzero vertical semi-axis produces an ellipse',
+          status: 'The cyan interior marker traces an ellipse with semi-axes r+d and r-d.'
+        };
+      }
+      if (elapsedMs < 22500) {
+        return {
+          label: 'phase 3/4: exterior trochoid',
+          caption: 'Exterior point: the extended radial marker still traces an ellipse',
+          status: 'The orange exterior comparison shows the same trochoid family outside the pitch circle.'
+        };
+      }
+      return {
+        label: 'phase 4/4: CAD audit summary',
+        caption: '360 poses: 0 collisions; tooth minimum 0.460079297 mm',
+        status: 'Nominal CAD audit: 360 crank poses, zero rigid-body boundary collisions, minimum axle radial clearance 0.298960438 mm.'
+      };
+    }
+
+    function startJudgeDemo() {
+      if (state.demo) {
+        return;
+      }
+      state.theta = 0;
+      resetTrails();
+      state.demo = {
+        start: performance.now(),
+        runId: Date.now()
+      };
+      elements.judgeDemo.disabled = true;
+      elements.cancelDemo.disabled = false;
+      elements.demoStatus.textContent = 'Judge demo running.';
+      elements.demoPhaseLabel.textContent = 'starting';
+    }
+
+    function cancelJudgeDemo() {
+      if (!state.demo) {
+        return;
+      }
+      var elapsed = Math.min(DEMO_DURATION_MS, performance.now() - state.demo.start);
+      state.demo = null;
+      elements.judgeDemo.disabled = false;
+      elements.judgeDemo.textContent = 'Replay 30 s judge demo';
+      elements.cancelDemo.disabled = true;
+      elements.demoProgress.style.width = '0%';
+      elements.demoCountdown.textContent = '30.0 s';
+      elements.demoPhaseLabel.textContent = 'cancelled';
+      elements.demoStatus.textContent = 'Cancelled after ' + (elapsed / 1000).toFixed(1) + ' s. Replay is ready.';
+      elements.sceneCaption.textContent = 'Demo cancelled; interactive control restored';
+    }
+
+    function updateDemo(now) {
+      if (!state.demo) {
+        return;
+      }
+      var elapsed = now - state.demo.start;
+      if (elapsed >= DEMO_DURATION_MS) {
+        state.theta = TAU * 2;
+        state.demo = null;
+        elements.judgeDemo.disabled = false;
+        elements.judgeDemo.textContent = 'Replay 30 s judge demo';
+        elements.cancelDemo.disabled = true;
+        elements.demoProgress.style.width = '100%';
+        elements.demoCountdown.textContent = '0.0 s';
+        elements.demoPhaseLabel.textContent = 'complete';
+        elements.demoStatus.textContent = 'Completed the full 30.0 s judge demo. Replay is ready.';
+        elements.sceneCaption.textContent = 'Proof complete: pitch point remains on y = 0';
+        return;
+      }
+
+      // Two complete crank revolutions in exactly thirty seconds.
+      state.theta = TAU * 2 * elapsed / DEMO_DURATION_MS;
+      var phase = demoPhase(elapsed);
+      var percent = Math.max(0, Math.min(100, 100 * elapsed / DEMO_DURATION_MS));
+      elements.demoProgress.style.width = percent.toFixed(2) + '%';
+      elements.demoCountdown.textContent = ((DEMO_DURATION_MS - elapsed) / 1000).toFixed(1) + ' s';
+      elements.demoPhaseLabel.textContent = phase.label;
+      elements.demoStatus.textContent = phase.status;
+      elements.sceneCaption.textContent = phase.caption;
+    }
+
+    function animationStep(now) {
+      if (state.lastTime === null) {
+        state.lastTime = now;
+      }
+      var dt = Math.min(0.08, Math.max(0, (now - state.lastTime) / 1000));
+      state.lastTime = now;
+      if (state.demo) {
+        updateDemo(now);
+      } else if (state.playing) {
+        state.theta = (state.theta + TAU * state.speed * dt) % TAU;
+      }
+      updateOutputs();
+      render();
+      requestAnimationFrame(animationStep);
+    }
+
+    function escapeXml(value) {
+      return String(value).replace(/[&<>"']/g, function (character) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&apos;'
+        }[character];
+      });
+    }
+
+    function svgPoint(point, scale, cx, cy) {
+      return (cx + point.x * scale).toFixed(3) + ',' + (cy - point.y * scale).toFixed(3);
+    }
+
+    function buildSvg() {
+      var width = 1000;
+      var height = 760;
+      var cx = width / 2;
+      var cy = height / 2;
+      var scale = 4.05;
+      var theta = state.theta;
+      var center = centerAt(theta);
+      var pitch = ratioPoint(theta, 1);
+      var interior = ratioPoint(theta, MODEL.interiorRatio);
+      var exterior = ratioPoint(theta, MODEL.exteriorRatio);
+      var custom = ratioPoint(theta, state.customRatio);
+      var parts = [];
+
+      function line(a, b, color, widthPx, dash) {
+        parts.push('<line x1="' + (cx + a.x * scale).toFixed(3) + '" y1="' + (cy - a.y * scale).toFixed(3) +
+          '" x2="' + (cx + b.x * scale).toFixed(3) + '" y2="' + (cy - b.y * scale).toFixed(3) +
+          '" stroke="' + color + '" stroke-width="' + widthPx + '" stroke-linecap="round"' +
+          (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+      }
+
+      function circle(c, radius, color, widthPx, fill, dash) {
+        parts.push('<circle cx="' + (cx + c.x * scale).toFixed(3) + '" cy="' + (cy - c.y * scale).toFixed(3) +
+          '" r="' + (radius * scale).toFixed(3) + '" fill="' + (fill || 'none') + '" stroke="' + color +
+          '" stroke-width="' + widthPx + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+      }
+
+      function point(c, color, radius) {
+        parts.push('<circle cx="' + (cx + c.x * scale).toFixed(3) + '" cy="' + (cy - c.y * scale).toFixed(3) +
+          '" r="' + radius + '" fill="' + color + '"/>');
+      }
+
+      function ellipseForRatio(ratio, color) {
+        var ep = ellipseParameters(ratio);
+        parts.push('<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (ep.xSemiAxis * scale).toFixed(3) +
+          '" ry="' + (ep.ySemiAxis * scale).toFixed(3) + '" fill="none" stroke="' + color +
+          '" stroke-width="1.5" stroke-dasharray="7 7" opacity="0.42"/>');
+      }
+
+      function trail(name, color) {
+        var points = state.trails[name];
+        if (points.length < 2) {
+          return;
+        }
+        var encoded = points.map(function (p) { return svgPoint(p, scale, cx, cy); }).join(' ');
+        parts.push('<polyline points="' + encoded + '" fill="none" stroke="' + color +
+          '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>');
+      }
+
+      parts.push('<rect width="100%" height="100%" fill="#08101e"/>');
+      ellipseForRatio(MODEL.interiorRatio, '#39d5ff');
+      ellipseForRatio(MODEL.exteriorRatio, '#ff9f43');
+      ellipseForRatio(state.customRatio, '#c678ff');
+      circle({x: 0, y: 0}, MODEL.ringPitch, '#588dff', 2, 'none', '10 8');
+      circle({x: 0, y: 0}, MODEL.ringOuter, '#294a80', 5);
+      circle({x: 0, y: 0}, MODEL.r, '#9eb0cf', 1, 'none', '4 7');
+      line({x: -MODEL.ringPitch, y: 0}, {x: MODEL.ringPitch, y: 0}, '#ff4d5e', 4);
+      trail('interior', '#39d5ff');
+      trail('exterior', '#ff9f43');
+      trail('custom', '#c678ff');
+      trail('pitch', '#ff4d5e');
+      circle(center, MODEL.r, '#ff9f43', 2);
+      line({x: 0, y: 0}, center, '#ffcf5a', 4);
+      line(center, pitch, '#edf3ff', 2);
+      point(interior, '#39d5ff', 6);
+      point(exterior, '#ff9f43', 6);
+      point(custom, '#c678ff', 6);
+      point(pitch, '#ff4d5e', 8);
+      point(center, '#ffcf5a', 5);
+      point({x: 0, y: 0}, '#8da2c4', 5);
+      parts.push('<text x="24" y="34" fill="#edf3ff" font-family="system-ui, sans-serif" font-size="20" font-weight="700">CardanGearLab Tusi-couple snapshot</text>');
+      parts.push('<text x="24" y="62" fill="#9eb0cf" font-family="system-ui, sans-serif" font-size="14">theta = ' + escapeXml((theta * 180 / Math.PI).toFixed(2)) + ' deg; pitch point x = 2r cos(theta), y = 0</text>');
+      parts.push('<text x="24" y="' + (height - 24) + '" fill="#9eb0cf" font-family="system-ui, sans-serif" font-size="13">Offline SVG export; nominal CAD simulation, no physical print claim.</text>');
+
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
+        '" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Tusi couple straight line proof">' +
+        parts.join('\n') + '</svg>\n';
+    }
+
+    function exportSvg() {
+      var svg = buildSvg();
+      var blob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'cardan-tusi-couple-snapshot.svg';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    elements.angle.addEventListener('input', function () {
+      state.theta = Number(elements.angle.value) * Math.PI / 180;
+      state.playing = false;
+      elements.playPause.textContent = 'Resume';
+    });
+
+    elements.speed.addEventListener('input', function () {
+      state.speed = Number(elements.speed.value);
+    });
+
+    elements.offset.addEventListener('input', function () {
+      state.customRatio = Number(elements.offset.value);
+    });
+
+    elements.playPause.addEventListener('click', function () {
+      state.playing = !state.playing;
+      elements.playPause.textContent = state.playing ? 'Pause' : 'Resume';
+    });
+
+    elements.resetTrails.addEventListener('click', resetTrails);
+    elements.exportSvg.addEventListener('click', exportSvg);
+    elements.judgeDemo.addEventListener('click', startJudgeDemo);
+    elements.cancelDemo.addEventListener('click', cancelJudgeDemo);
+    window.addEventListener('resize', resizeCanvas);
+
+    function demoDebugState() {
+      return {
+        running: Boolean(state.demo),
+        durationMs: DEMO_DURATION_MS,
+        startDisabled: elements.judgeDemo.disabled,
+        cancelDisabled: elements.cancelDemo.disabled,
+        startText: elements.judgeDemo.textContent,
+        status: elements.demoStatus.textContent,
+        countdown: elements.demoCountdown.textContent,
+        phase: elements.demoPhaseLabel.textContent,
+        progressWidth: elements.demoProgress.style.width
+      };
+    }
+
+    window.cardanDebug = {
+      version: 'cardangearlab-studio-1.0',
+      demoDurationMs: DEMO_DURATION_MS,
+      model: MODEL,
+      centerAt: centerAt,
+      trochoidPoint: trochoidPoint,
+      assemblyPoint: assemblyPoint,
+      ratioPoint: ratioPoint,
+      straightLineAudit: straightLineAudit,
+      ellipseParameters: ellipseParameters,
+      buildSvg: buildSvg,
+      startJudgeDemo: startJudgeDemo,
+      cancelJudgeDemo: cancelJudgeDemo,
+      demoState: demoDebugState
+    };
+
+    function updateRuntimeProbe() {
+      var probeData = {
+        ready: true,
+        version: window.cardanDebug.version,
+        demoDurationMs: DEMO_DURATION_MS,
+        straightLineMaxDeviationMm: straightLineAudit(1440),
+        ellipseInterior: ellipseParameters(MODEL.interiorRatio),
+        ellipseExterior: ellipseParameters(MODEL.exteriorRatio),
+        svgLength: buildSvg().length,
+        externalScriptCount: document.querySelectorAll('script[src]').length,
+        canvasPresent: Boolean(canvas && ctx),
+        controlsPresent: Boolean(elements.judgeDemo && elements.cancelDemo && elements.exportSvg)
+      };
+      elements.probe.textContent = JSON.stringify(probeData);
+    }
+
+    resizeCanvas();
+    updateOutputs();
+    updateRuntimeProbe();
+    requestAnimationFrame(animationStep);
+  }());
+  </script>
+</body>
+</html>
