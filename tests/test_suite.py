@@ -679,11 +679,16 @@ class OfflineStudioTests(unittest.TestCase):
 
     def test_single_file_has_no_external_runtime_dependencies(self):
         text = self.text
+        link_tags = re.findall(r'<link\b[^>]*>', text, flags=re.IGNORECASE)
+        self.assertEqual(1, len(link_tags))
+        self.assertIn('rel="canonical"', link_tags[0])
+        self.assertIn('href="https://aariv.xyz/cardan-gear-lab/"', link_tags[0])
+        without_canonical = re.sub(r'<link\b[^>]*rel=["\']canonical["\'][^>]*>\s*', '', text, flags=re.IGNORECASE)
         self.assertNotRegex(text, r'<script[^>]+src\s*=')
-        self.assertNotRegex(text, r'<link[^>]+href\s*=')
+        self.assertNotRegex(without_canonical, r'<link[^>]+href\s*=')
         self.assertNotRegex(text, r'<img[^>]+src\s*=')
         self.assertNotRegex(text, r'<iframe\b')
-        self.assertNotRegex(text, r'(?:src|href)\s*=\s*["\']https?://')
+        self.assertNotRegex(without_canonical, r'(?:src|href)\s*=\s*["\']https?://')
         self.assertNotIn('cdn.', text.lower())
         self.assertNotIn('XMLHttpRequest', text)
         self.assertNotIn('fetch(', text)
