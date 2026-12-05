@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parametric CardanGearLab binary-STL generator and rigid-body clearance audit.
 
-Pure Python standard library only; all dimensions are millimetres.  The default
+Uses manifold3d and NumPy for fused solids; all dimensions are millimetres.  The default
 mechanism is a 2:1 Tusi-couple/Cardan-circles pair: a fixed 32-tooth internal
 ring gear and a 16-tooth planet gear.  The planet pitch radius is exactly half
 the ring pitch radius, so a point on the planet pitch circle traces a diameter
@@ -20,6 +20,9 @@ import math
 import os
 import struct
 from pathlib import Path
+
+import manifold3d
+import numpy as np
 
 TAU = math.tau if hasattr(math, 'tau') else math.pi * 2.0
 ROOT = Path(__file__).resolve().parent
@@ -1098,6 +1101,33 @@ def file_names_for(config):
     return {part: template.format(**values) for part, template in PART_FILE_NAMES.items()}
 
 
+def fuse_overlapping_shells(triangles):
+    vertices = []
+    indices = {}
+    faces = []
+    for triangle in triangles:
+        face = []
+        for vertex in triangle:
+            if vertex not in indices:
+                indices[vertex] = len(vertices)
+                vertices.append(vertex)
+            face.append(indices[vertex])
+        faces.append(face)
+    mesh = manifold3d.Mesh(
+        vert_properties=np.array(vertices, dtype=np.float32),
+        tri_verts=np.array(faces, dtype=np.uint32),
+    )
+    solid = manifold3d.Manifold(mesh)
+    if solid.status() != manifold3d.Error.NoError:
+        raise ValueError('invalid input to solid fusion: ' + str(solid.status()))
+    fused = manifold3d.Manifold.batch_boolean(solid.decompose(), manifold3d.OpType.Add)
+    if fused.status() != manifold3d.Error.NoError or len(fused.decompose()) != 1:
+        raise ValueError('solid fusion did not produce one connected manifold')
+    result = fused.to_mesh()
+    vertices = [tuple(vertex) for vertex in result.vert_properties.tolist()]
+    return [tuple(vertices[index] for index in face) for face in result.tri_verts.tolist()]
+
+
 def build_all_parts(config):
     builders = {
         'ring': build_ring_mesh,
@@ -1109,6 +1139,8 @@ def build_all_parts(config):
     for name, builder in builders.items():
         triangles, metadata = builder(config)
         triangles = canonicalize_triangles(triangles)
+        if name != 'ring':
+            triangles = fuse_overlapping_shells(triangles)
         validation = validate_closed_positive_mesh(name, triangles)
         parts[name] = {
             'triangles': triangles,
@@ -1167,7 +1199,7 @@ def generate(output_dir=None, metadata_path=None, config=None, poses=360, quiet=
         'schema': 'cardangearlab.dimensions.v1',
         'units': 'mm',
         'generator': 'cad/generate_cardan_gear.py',
-        'dependencies': 'Python standard library only',
+        'dependencies': 'manifold3d and NumPy; pinned versions in requirements.txt',
         'parameters': {
             'module_mm': config['module_mm'],
             'pressure_angle_deg': PRESSURE_ANGLE_DEG,

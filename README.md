@@ -1,6 +1,6 @@
 # CardanGearLab
 
-**CardanGearLab — Tusi-Couple 2:1 Hypocycloid Straight-Line Gear CAD Kit** is a zero-dependency mathematics and procedural-CAD project. It demonstrates the Tusi couple, also called the Cardan-circles theorem: when a circular planet gear rolls inside a fixed internal ring gear of exactly twice its pitch diameter, every point on the planet pitch circle travels on a straight diameter.
+**CardanGearLab, Tusi-Couple 2:1 Hypocycloid Straight-Line Gear CAD Kit** is a mathematics and procedural-CAD project with an offline, zero-dependency studio. It demonstrates the Tusi couple, also called the Cardan-circles theorem: when a circular planet gear rolls inside a fixed internal ring gear of exactly twice its pitch diameter, every point on the planet pitch circle travels on a straight diameter.
 
 **Build status: CAD-render-only.** This repository contains procedural CAD, a deterministic geometry audit, documentation, and an offline browser simulation. It does **not** claim that the parts have been physically printed, assembled, measured, photographed, registered, or submitted anywhere.
 
@@ -62,15 +62,15 @@ Generated artifacts:
 | Part | File | Triangles | Signed volume mm³ | Bed span mm |
 |---|---|---:|---:|---:|
 | fixed internal ring gear | `cad/stl/cardan_ring_32t.stl` | 4,608 | 69,899.524 | 157.996 x 157.996 |
-| planet gear with pitch pointer | `cad/stl/cardan_planet_16t_pointer.stl` | 2,592 | 28,602.082 | 72.000 x 72.000 |
-| eccentric crank arm | `cad/stl/cardan_crank_arm.stl` | 2,112 | 5,310.681 | 56.000 x 28.000 |
-| tabletop base plate | `cad/stl/cardan_baseplate.stl` | 1,952 | 178,937.625 | 172.000 x 172.000 |
+| planet gear with pitch pointer | `cad/stl/cardan_planet_16t_pointer.stl` | 2,594 | 28,589.531 | 72.000 x 72.000 |
+| eccentric crank arm | `cad/stl/cardan_crank_arm.stl` | 2,114 | 5,150.036 | 56.000 x 28.000 |
+| tabletop base plate | `cad/stl/cardan_baseplate.stl` | 1,952 | 178,622.157 | 172.000 x 172.000 |
 
-The volume values are signed mesh-volume sums for the generated watertight shell collections. Raised pins and the base post intentionally overlap their parent plates in the nominal CAD solids, as is common in simple STL part construction; slicers normally union overlapping solids. No physical print result is implied.
+Each printable STL is one watertight, connected solid. The generator boolean-unions embedded pins, collars, posts, and fences with their parent plates before export, removing internal overlap surfaces without relying on slicer repair. Volumes represent the fused material. Raw float32 STL regressions require zero over-45-degree surface area clipped above z=0.25 mm, exact-edge manifold pairing, and positive bed contact at z=0. No physical print result is implied.
 
 Other CAD files:
 
-- `cad/generate_cardan_gear.py` — parametric Python standard-library generator and audit.
+- `cad/generate_cardan_gear.py`, parametric Python generator and audit with manifold3d solid fusion.
 - `cad/cardan_gear_reference.scad` — human-readable OpenSCAD dimensional reference assembly using simplified trapezoidal tooth silhouettes. It is not the fabrication generator of record.
 - `cad/dimensions.json` — deterministic manifest with dimensions, audit results, bounding boxes, triangle counts, volumes, byte counts, and SHA-256 hashes.
 
@@ -116,7 +116,8 @@ This is an ideal rigid-body audit of nominal CAD geometry. It is not a measureme
 ## Files
 
 - `index.html` — single-file offline HTML5/Canvas studio; no CDN, fonts, images, scripts, analytics, or network dependency.
-- `cad/generate_cardan_gear.py` — pure Python parametric binary-STL generator.
+- `cad/generate_cardan_gear.py`, Python parametric binary-STL generator.
+- `requirements.txt`, pinned manifold3d and NumPy versions for deterministic CAD generation.
 - `cad/cardan_gear_reference.scad` — OpenSCAD reference assembly.
 - `cad/stl/` — generated binary STL artifacts.
 - `cad/dimensions.json` — generated deterministic CAD/audit manifest.
@@ -126,7 +127,11 @@ This is an ideal rigid-body audit of nominal CAD geometry. It is not a measureme
 
 ## Run locally
 
-No package installation is required. Python 3 and a modern browser are enough.
+The offline studio needs only a modern browser. CAD regeneration and its tests require Python 3 with the pinned geometry dependencies:
+
+```sh
+python3 -m pip install -r requirements.txt
+```
 
 Regenerate the CAD artifacts and manifest:
 
@@ -195,7 +200,8 @@ The test suite checks, among other things:
 - 360-pose faceted tooth-boundary collision audit
 - positive-control detection of intentionally enlarged colliding geometry
 - axle and axial clearances of at least 0.25 mm
-- binary STL structure, triangle counts, watertight edge pairing, positive signed volumes, and bed fit
+- binary STL structure, triangle counts, exact watertight edge pairing, one connected shell per part, positive signed volumes, and bed fit
+- zero over-45-degree area after clipping raw float32 triangle surfaces above z=0.25 mm, including cutoff-straddling faces
 - deterministic regeneration and SHA-256 stability
 - offline HTML structure and required demo/export controls
 - a real headless-Chrome runtime probe when Chrome is available

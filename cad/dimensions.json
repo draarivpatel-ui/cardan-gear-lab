@@ -87,7 +87,7 @@
       "worst_clearance_theta_deg": 16.0
     }
   },
-  "dependencies": "Python standard library only",
+  "dependencies": "manifold3d and NumPy; pinned versions in requirements.txt",
   "generator": "cad/generate_cardan_gear.py",
   "honesty": {
     "audit_scope": "nominal CAD rigid-body geometry only; not a measurement of plastic, friction, printer error, or wear",
@@ -122,19 +122,19 @@
         "bounds": {
           "max_x_mm": 86.0,
           "max_y_mm": 86.0,
-          "max_z_mm": 10.2,
+          "max_z_mm": 10.199999809,
           "min_x_mm": -86.0,
           "min_y_mm": -86.0,
           "min_z_mm": 0.0,
           "span_x_mm": 172.0,
           "span_y_mm": 172.0,
-          "span_z_mm": 10.2
+          "span_z_mm": 10.199999809
         },
         "bytes": 97684,
         "edge_count": 2928,
         "file": "stl/cardan_baseplate.stl",
-        "sha256": "c77ecfd9bb2d6fc0ee3b8bcb0d3c6c2c7da3b3ef0071d4917fd34c8a873fe442",
-        "signed_volume_mm3": 178937.624710506,
+        "sha256": "5ba12a69b0003b1dc53686c0eef4be7d7e4a5aa25c2d4c5e924894ff9998db8d",
+        "signed_volume_mm3": 178622.156583593,
         "triangles": 1952
       },
       "width_mm": 172.0
@@ -164,21 +164,21 @@
       "stl": {
         "bounds": {
           "max_x_mm": 44.0,
-          "max_y_mm": 13.999988382,
-          "max_z_mm": 14.8,
+          "max_y_mm": 13.999988556,
+          "max_z_mm": 14.800000191,
           "min_x_mm": -12.0,
-          "min_y_mm": -13.999988382,
+          "min_y_mm": -13.999988556,
           "min_z_mm": 0.0,
           "span_x_mm": 56.0,
-          "span_y_mm": 27.999976764,
-          "span_z_mm": 14.8
+          "span_y_mm": 27.999977112,
+          "span_z_mm": 14.800000191
         },
-        "bytes": 105684,
-        "edge_count": 3168,
+        "bytes": 105784,
+        "edge_count": 3171,
         "file": "stl/cardan_crank_arm.stl",
-        "sha256": "ff617549a1c48945a270e4561e76cf06e747f78dd70042fcf1ec368d982f5698",
-        "signed_volume_mm3": 5310.681034716,
-        "triangles": 2112
+        "sha256": "2e89d5f59c3a23156a01a63cbb975d1c76a673e3a3d8597918c258b0d0bf3957",
+        "signed_volume_mm3": 5150.035580692,
+        "triangles": 2114
       }
     },
     "planet": {
@@ -220,12 +220,12 @@
           "span_y_mm": 72.0,
           "span_z_mm": 17.5
         },
-        "bytes": 129684,
-        "edge_count": 3888,
+        "bytes": 129784,
+        "edge_count": 3891,
         "file": "stl/cardan_planet_16t_pointer.stl",
-        "sha256": "542708cd8f15774427b53809fb8ec8fbd500269ea951d8620beae93d6374c22d",
-        "signed_volume_mm3": 28602.081539384,
-        "triangles": 2592
+        "sha256": "41d775c49f525a2409230cdf68da66cdc68e45ad3a865c54c8c78d1089c03eaf",
+        "signed_volume_mm3": 28589.53100083,
+        "triangles": 2594
       }
     },
     "ring": {

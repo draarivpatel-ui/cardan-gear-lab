@@ -1,6 +1,6 @@
 """Deterministic verification suite for CardanGearLab.
 
-Pure Python standard library only.  Run from the repository root with either:
+Install requirements.txt, then run from the repository root with either:
 
     python3 -m unittest
 
@@ -71,15 +71,11 @@ def read_binary_stl(path):
     return {'data': data, 'count': declared, 'triangles': triangles}
 
 
-def quantized(point, digits=6):
-    return tuple(round(component, digits) for component in point)
-
-
 def edge_report(triangles):
     undirected = {}
     directed = {}
     for triangle in triangles:
-        vertices = [quantized(vertex) for vertex in triangle['vertices']]
+        vertices = triangle['vertices']
         for index in range(3):
             a = vertices[index]
             b = vertices[(index + 1) % 3]
@@ -110,6 +106,49 @@ def triangle_area(vertices):
     cy = uz * vx - ux * vz
     cz = ux * vy - uy * vx
     return 0.5 * math.sqrt(cx * cx + cy * cy + cz * cz)
+
+
+def connected_shells(triangles):
+    owners = {}
+    adjacent = [set() for _ in triangles]
+    for index, triangle in enumerate(triangles):
+        vertices = triangle['vertices']
+        for a, b in zip(vertices, vertices[1:] + vertices[:1]):
+            edge = tuple(sorted((a, b)))
+            if edge in owners:
+                other = owners[edge]
+                adjacent[index].add(other)
+                adjacent[other].add(index)
+            else:
+                owners[edge] = index
+    unseen = set(range(len(triangles)))
+    shells = 0
+    while unseen:
+        shells += 1
+        pending = [unseen.pop()]
+        while pending:
+            neighbors = adjacent[pending.pop()] & unseen
+            unseen.difference_update(neighbors)
+            pending.extend(neighbors)
+    return shells
+
+
+def elevated_overhang_area(vertices, cutoff=0.25):
+    a, b, c = vertices
+    u = tuple(b[i] - a[i] for i in range(3))
+    v = tuple(c[i] - a[i] for i in range(3))
+    nx, ny, nz = u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]
+    if math.degrees(math.atan2(-nz, math.hypot(nx, ny))) <= 45.0:
+        return 0.0
+    clipped = []
+    for start, end in zip(vertices, vertices[1:] + vertices[:1]):
+        if start[2] > cutoff:
+            clipped.append(start)
+        if (start[2] > cutoff) != (end[2] > cutoff):
+            t = (cutoff - start[2]) / (end[2] - start[2])
+            clipped.append(tuple(start[i] + t * (end[i] - start[i]) for i in range(3)))
+    return sum(triangle_area((clipped[0], clipped[i], clipped[i + 1]))
+               for i in range(1, len(clipped) - 1))
 
 
 def mesh_metrics(mesh):
@@ -600,11 +639,37 @@ class CollisionAuditTests(unittest.TestCase):
 
 
 class STLArtifactTests(unittest.TestCase):
+    def test_printable_raw_stls_are_single_shell(self):
+        for path in sorted((CAD / 'stl').glob('*.stl')):
+            with self.subTest(filename=path.name):
+                triangles = read_binary_stl(path)['triangles']
+                self.assertEqual(1, connected_shells(triangles))
+
+    def test_printable_raw_stls_have_zero_plane_clipped_overhang(self):
+        for path in sorted((CAD / 'stl').glob('*.stl')):
+            with self.subTest(filename=path.name):
+                triangles = read_binary_stl(path)['triangles']
+                self.assertEqual(0.0, sum(elevated_overhang_area(t['vertices']) for t in triangles))
+                bed = [t for t in triangles if all(v[2] == 0.0 for v in t['vertices'])]
+                self.assertGreater(sum(triangle_area(t['vertices']) for t in bed), 0.0)
+                self.assertEqual(0.0, min(v[2] for t in triangles for v in t['vertices']))
+
+    def test_overhang_clipping_detects_low_centroid_faces(self):
+        triangle = [(0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.35)]
+        self.assertLess(sum(p[2] for p in triangle) / 3.0, 0.25)
+        self.assertAlmostEqual(math.sqrt(1.1225) * 2.0 / 49.0,
+                               elevated_overhang_area(triangle), places=14)
+        for rise, unsafe in ((0.0, True), (0.999999, True), (1.0, False), (1.000001, False)):
+            triangle = [(0.0, 0.0, 1.0), (0.0, 1.0, 1.0), (1.0, 0.0, 1.0 + rise)]
+            self.assertEqual(unsafe, elevated_overhang_area(triangle) > 0.0)
+        self.assertEqual(0.0, elevated_overhang_area([(0, 0, 0.25), (0, 1, 0.25), (1, 0, 0.25)]))
+        self.assertEqual(0.0, elevated_overhang_area([(0, 0, 1), (0, 1, 1), (0, 0, 2)]))
+
     def test_binary_stls_are_watertight_positive_nondegenerate_and_fit_bed(self):
         expected = {
             'cardan_ring_32t.stl': (4608, 230484),
-            'cardan_planet_16t_pointer.stl': (2592, 129684),
-            'cardan_crank_arm.stl': (2112, 105684),
+            'cardan_planet_16t_pointer.stl': (2594, 129784),
+            'cardan_crank_arm.stl': (2114, 105784),
             'cardan_baseplate.stl': (1952, 97684),
         }
         for filename, (triangle_count, byte_count) in expected.items():
